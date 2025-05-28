@@ -1,0 +1,62 @@
+package main
+
+import (
+	"database/sql"
+	"flag"
+	"fmt"
+	"log"
+	"net/http"
+	"os"
+
+	"board/internal/core/ports"
+	"board/internal/core/services"
+	"board/internal/handlers"
+	"board/internal/repositories"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+)
+
+func UsageText() {
+	fmt.Println(`hacker board
+
+Usage:
+  1337b04rd [--port <N>]  
+  1337b04rd --help
+
+Options:
+  --help       Show this screen.
+  --port N     Port number.`)
+}
+
+func main() {
+	port := flag.String("port", "8080", "Port number to run server")
+	flag.Usage = UsageText
+
+	flag.Parse()
+
+	dbUser := os.Getenv("DB_USER")
+	dbHost := os.Getenv("DB_HOST")
+	dbPort := os.Getenv("DB_PORT")
+	dbPass := os.Getenv("DB_PASS")
+	dbName := os.Getenv("DB_NAME")
+
+	dsn := fmt.Sprintf("user=%s password=%s host=%s port=%s database=%s sslmode=disable", dbUser, dbPass, dbHost, dbPort, dbName)
+	db, err := sql.Open("pgx", dsn)
+	if err != nil {
+		fmt.Printf("Unable to create connection %v", err)
+		os.Exit(1)
+	}
+	defer db.Close()
+
+	var database ports.PostRepo = repositories.NewDb(db)
+	var service ports.PostService = services.NewService(database)
+
+	handler := handlers.NewHandler(service)
+
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/", handler.GetPostHandler)
+	fmt.Printf("listetning on port%s\n", *port)
+
+	log.Fatal(http.ListenAndServe(":"+*port, mux))
+}
