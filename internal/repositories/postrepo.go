@@ -9,3 +9,7 @@ type postRepo struct {
 func NewDb(db *sql.DB) *postRepo {
 	return &postRepo{Db: db}
 }
+
+func (R *postRepo) GetAllPost() (domain.Post, error) {
+
+}

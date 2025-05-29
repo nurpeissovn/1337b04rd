@@ -13,4 +13,5 @@ func NewService(repo ports.PostRepo) *service {
 }
 
 func (s *service) GetAllPost() {
+	data, err := s.Repo.
 }

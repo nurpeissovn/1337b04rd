@@ -5,5 +5,7 @@ type PostService interface {
 }
 
 type PostRepo interface{
-	
+	GetAllPost() (domain.Post, error)
 }
+
+

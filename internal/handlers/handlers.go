@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"html/template"
 	"net/http"
 
@@ -18,8 +17,9 @@ func NewHandler(postService ports.PostService) *httpHandler {
 }
 
 func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
-	tmpl, err := template.ParseFiles("catalog.html")
-	fmt.Println("entered")
+	tmpl, err := template.ParseFiles("templates/catalog.html")
+	
+	
 
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)

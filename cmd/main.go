@@ -55,7 +55,9 @@ func main() {
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("/", handler.GetPostHandler)
+	mux.HandleFunc("GET /catalog", handler.GetPostHandler)
+	mux.HandleFunc("GET /create-post", handler.GetPostHandler)
+
 	fmt.Printf("listetning on port%s\n", *port)
 
 	log.Fatal(http.ListenAndServe(":"+*port, mux))
