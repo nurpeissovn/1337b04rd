@@ -7,9 +7,7 @@ import (
 type Post struct {
 	UserName string
 	DataTime time.Time
-	PostId		int
-	Title 	string
+	PostId   string
+	Title    string
 	Content  string
-
 }
-

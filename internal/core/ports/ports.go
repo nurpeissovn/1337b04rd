@@ -1,11 +1,13 @@
 package ports
 
+import "board/internal/core/domain"
+
 type PostService interface {
 	GetAllPost()
+	WritePost(domain.Post) error
 }
 
-type PostRepo interface{
-	GetAllPost() (domain.Post, error)
+type PostRepo interface {
+	GetAllPost() ([]domain.Post, error)
+	WritePost(domain.Post) error
 }
-
-

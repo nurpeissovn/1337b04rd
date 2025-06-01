@@ -1,6 +1,7 @@
 package services
 
 import (
+	"board/internal/core/domain"
 	"board/internal/core/ports"
 )
 
@@ -13,6 +14,9 @@ func NewService(repo ports.PostRepo) *service {
 }
 
 func (s *service) GetAllPost() {
-	data, err := s.Repo.GetAllPost()
-	
+	// data, err := s.Repo.GetAllPost()
+}
+
+func (s *service) WritePost(post domain.Post) error {
+	return s.Repo.WritePost(post)
 }
