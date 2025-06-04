@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"html/template"
 	"net/http"
 	"time"
@@ -43,14 +42,22 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "Failed to parse", http.StatusBadRequest)
 	}
-	h.Domain.PostId = r.FormValue("post_id")
-	h.Domain.UserName = r.FormValue("name")
-	h.Domain.Content = r.FormValue("comment")
-	h.Domain.DataTime = time.Now()
-	fmt.Println(r.FormValue("post_id"), r.FormValue("name"), r.FormValue("comment"))
+	post.PostId = r.FormValue("post_id")
+	post.UserName = r.FormValue("name")
+	post.Content = r.FormValue("comment")
+	post.DataTime = time.Now()
 	h.PostService.WritePost(post)
 
 	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
 
 	// tmpl.Execute(w, nil)
+}
+
+func (h *httpHandler) Archive(w http.ResponseWriter, r *http.Request) {
+	tmpl, err := template.ParseFiles("templates/archive-post.html")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+	}
+
+	tmpl.Execute(w, nil)
 }

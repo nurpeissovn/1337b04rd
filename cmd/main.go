@@ -58,6 +58,8 @@ func main() {
 	mux.HandleFunc("GET /catalog", handler.GetPostHandler)
 	mux.HandleFunc("GET /create-post", handler.CreatePost)
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
+	mux.HandleFunc("GET /archive", handler.Archive)
+	
 
 	fmt.Printf("listetning on port%s\n", *port)
 

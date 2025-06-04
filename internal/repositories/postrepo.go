@@ -38,7 +38,6 @@ func (p *postRepo) WritePost(post domain.Post) error {
 	fmt.Println(post.UserName, post.Content, post.PostId, post.DataTime)
 	err := p.Db.QueryRow("Insert into posts(user_name,content,post_id,created_at) values ($1,$2,$3,$4) RETURNING post_id", post.UserName, post.Content, post.PostId, post.DataTime).Scan(&post_id)
 	if err != nil {
-		fmt.Println("check")
 		return err
 	}
 	fmt.Println(post_id)
