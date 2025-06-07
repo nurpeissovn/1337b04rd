@@ -10,7 +10,9 @@ import (
 
 	"board/internal/core/ports"
 	"board/internal/core/services"
-	"board/internal/handlers"
+	posthandler "board/internal/handlers/posthanlder"
+	"board/internal/handlers/sessionhandler"
+
 	"board/internal/repositories"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
@@ -51,15 +53,15 @@ func main() {
 	var database ports.PostRepo = repositories.NewDb(db)
 	var service ports.PostService = services.NewService(database)
 
-	handler := handlers.NewHandler(service)
+	handler := posthandler.NewHandler(service)
+	sessionHandler := sessionhandler.NewSession(service)
 
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /catalog", handler.GetPostHandler)
+	mux.Handle("GET /catalog", sessionHandler.SetCookie(http.HandlerFunc(handler.GetPostHandler)))
 	mux.HandleFunc("GET /create-post", handler.CreatePost)
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
 	mux.HandleFunc("GET /archive", handler.Archive)
-	
 
 	fmt.Printf("listetning on port%s\n", *port)
 

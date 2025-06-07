@@ -20,3 +20,7 @@ func (s *service) GetAllPost() {
 func (s *service) WritePost(post domain.Post) error {
 	return s.Repo.WritePost(post)
 }
+
+func (s *service) GetSession(UserID string) (domain.Session, error) {
+	return s.Repo.GetSession(UserID)
+}

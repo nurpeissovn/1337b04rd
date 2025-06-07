@@ -1,4 +1,4 @@
-package handlers
+package posthandler
 
 import (
 	"html/template"

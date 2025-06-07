@@ -11,3 +11,10 @@ type Post struct {
 	Title    string
 	Content  string
 }
+
+type Session struct {
+	UserName    string
+	UserAvatar  string
+	CookieValue string
+	ExpiryDate  time.Time
+}
