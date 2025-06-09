@@ -10,10 +10,12 @@ import (
 
 	"board/internal/core/ports"
 	"board/internal/core/services"
-	posthandler "board/internal/handlers/posthanlder"
+
+	"board/internal/handlers/posthandler"
 	"board/internal/handlers/sessionhandler"
 
-	"board/internal/repositories"
+	"board/internal/adapters/repositories"
+	"board/internal/adapters/repositories/redis"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -42,6 +44,8 @@ func main() {
 	dbPass := os.Getenv("DB_PASS")
 	dbName := os.Getenv("DB_NAME")
 
+	RdsAddr := os.Getenv("REDIS_ADDR")
+
 	dsn := fmt.Sprintf("user=%s password=%s host=%s port=%s database=%s sslmode=disable", dbUser, dbPass, dbHost, dbPort, dbName)
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
@@ -55,10 +59,12 @@ func main() {
 
 	handler := posthandler.NewHandler(service)
 	sessionHandler := sessionhandler.NewSession(service)
+	redis.RedisInit(RdsAddr)
 
 	mux := http.NewServeMux()
 
-	mux.Handle("GET /catalog", sessionHandler.SetCookie(http.HandlerFunc(handler.GetPostHandler)))
+	mux.Handle("/catalog", sessionHandler.SetCookie(http.HandlerFunc(handler.GetPostHandler)))
+
 	mux.HandleFunc("GET /create-post", handler.CreatePost)
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
 	mux.HandleFunc("GET /archive", handler.Archive)

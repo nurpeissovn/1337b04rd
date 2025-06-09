@@ -1,6 +1,7 @@
 package sessionhandler
 
 import (
+	"fmt"
 	"net/http"
 	"time"
 
@@ -8,10 +9,6 @@ import (
 
 	"github.com/google/uuid"
 )
-
-// type contextKey string
-
-// var userIDKey contextKey = "userID"
 
 type session struct {
 	SessionService ports.PostService
@@ -25,8 +22,7 @@ func (S *session) SetCookie(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("user_id")
 		var userID string
-		dbValue, _ := S.SessionService.GetSession(cookie.Value)
-		if err != nil || cookie.Value == "" || cookie.Value != dbValue.CookieValue {
+		if err != nil || cookie == nil || cookie.Value == "" {
 			userID = uuid.New().String()
 			http.SetCookie(w, &http.Cookie{
 				Name:     "user_id",
@@ -35,11 +31,23 @@ func (S *session) SetCookie(next http.Handler) http.Handler {
 				HttpOnly: true,
 				Expires:  time.Now().Add(time.Hour * 24 * 7),
 			})
-
+			fmt.Println(userID)
 		} else {
-			// userID = cookie.Value
+			dbValue, err := S.SessionService.GetSession(cookie.Value)
+			if err != nil || dbValue.CookieValue != cookie.Value {
+				userID = uuid.New().String()
+				http.SetCookie(w, &http.Cookie{
+					Name:     "user_id",
+					Value:    userID,
+					Path:     "/",
+					HttpOnly: true,
+					Expires:  time.Now().Add(time.Hour * 24 * 7),
+				})
+			}
+			fmt.Println("session refreshed: ", userID)
+			S.SessionService.SetAvatar(userID)
+
 		}
-		// ctx := context.WithValue(r.Context(), userIDKey, userID)
 		next.ServeHTTP(w, r)
 	})
 }

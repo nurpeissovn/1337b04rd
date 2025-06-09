@@ -18,3 +18,9 @@ type Session struct {
 	CookieValue string
 	ExpiryDate  time.Time
 }
+
+type RickyMorty struct {
+	ID     int    `json:"id"`
+	Name   string `json:"name"`
+	Avatar string `json:"image"`
+}

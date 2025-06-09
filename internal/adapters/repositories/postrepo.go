@@ -46,7 +46,7 @@ func (p *postRepo) WritePost(post domain.Post) error {
 func (p *postRepo) GetSession(userID string) (domain.Session, error) {
 	var session domain.Session
 
-	data, err := p.Db.Query("select UserName,UserAvatar,CookieValue,ExpiryDate from session")
+	data, err := p.Db.Query("select User_name,user_avatar,cookie_value ,expiry_date from session")
 	if err != nil {
 		return domain.Session{}, err
 	}
@@ -56,5 +56,6 @@ func (p *postRepo) GetSession(userID string) (domain.Session, error) {
 			return domain.Session{}, err
 		}
 	}
+
 	return session, nil
 }
