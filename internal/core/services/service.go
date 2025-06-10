@@ -1,8 +1,6 @@
 package services
 
 import (
-	"fmt"
-	"math/rand"
 	"strconv"
 	"time"
 
@@ -15,8 +13,8 @@ type service struct {
 	Rds  ports.Session
 }
 
-func NewService(repo ports.PostRepo) *service {
-	return &service{Repo: repo}
+func NewService(rds ports.Session, repo ports.PostRepo) *service {
+	return &service{Repo: repo, Rds: rds}
 }
 
 func (s *service) GetAllPost() {
@@ -27,18 +25,31 @@ func (s *service) WritePost(post domain.Post) error {
 	return s.Repo.WritePost(post)
 }
 
-func (s *service) GetSession(UserID string) (domain.Session, error) {
-	return s.Repo.GetSession(UserID)
+func (s *service) GetSession(CookieValue string) (domain.Session, error) {
+	return s.Repo.GetSession(CookieValue)
 }
 
-func (s *service) SetAvatar(cookie string) (domain.Session, error) {
-	if s.Rds.SaveCharacters() == nil {
-		r := rand.New(rand.NewSource(time.Now().UnixNano()))
-		character, err := s.Rds.ReadCharacters(strconv.Itoa(r.Intn(827)))
-		if err != nil {
-			return domain.Session{}, err
+func (s *service) SetAvatar(cookie string, date time.Time) (domain.Session, error) {
+	var character domain.Session
+	err, isNotEmpty := s.Rds.SaveCharacters()
+	if err == nil || isNotEmpty {
+		for i := 1; i < 827; i++ {
+			rMorty, err := s.Rds.ReadCharacters(strconv.Itoa(i))
+			if err != nil && err.Error() == "redis: nil" {
+				continue
+			}
+			s.Rds.DeleteCharacters(strconv.Itoa(i))
+			character.UserAvatar = rMorty.Avatar
+			character.CookieValue = cookie
+			character.ExpiryDate = date
+			character.UserName = rMorty.Name
+			err = s.Repo.WriteSession(character)
+			if err != nil {
+				return domain.Session{}, err
+			}
+			break
+
 		}
-		fmt.Println(character)
 	}
 	return domain.Session{}, nil
 }

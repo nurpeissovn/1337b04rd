@@ -43,10 +43,19 @@ func (p *postRepo) WritePost(post domain.Post) error {
 	return nil
 }
 
-func (p *postRepo) GetSession(userID string) (domain.Session, error) {
+func (p *postRepo) WriteSession(character domain.Session) error {
+	err := p.Db.QueryRow("Insert into session(user_name,user_avatar,cookie_value,expiry_date) values ($1,$2,$3,$4)", character.UserName, character.UserAvatar, character.CookieValue, character.ExpiryDate).Scan()
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (p *postRepo) GetSession(CookieValue string) (domain.Session, error) {
 	var session domain.Session
 
-	data, err := p.Db.Query("select User_name,user_avatar,cookie_value ,expiry_date from session")
+	data, err := p.Db.Query("select User_name,user_avatar,cookie_value ,expiry_date from session where cookie_value = $1 ", CookieValue)
 	if err != nil {
 		return domain.Session{}, err
 	}

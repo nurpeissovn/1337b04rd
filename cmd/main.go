@@ -1,21 +1,18 @@
 package main
 
 import (
+	"board/internal/adapters/repositories"
+	"board/internal/adapters/repositories/redis"
+	"board/internal/core/ports"
+	"board/internal/core/services"
+	"board/internal/handlers/posthandler"
+	"board/internal/handlers/sessionhandler"
 	"database/sql"
 	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
-
-	"board/internal/core/ports"
-	"board/internal/core/services"
-
-	"board/internal/handlers/posthandler"
-	"board/internal/handlers/sessionhandler"
-
-	"board/internal/adapters/repositories"
-	"board/internal/adapters/repositories/redis"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -53,13 +50,13 @@ func main() {
 		os.Exit(1)
 	}
 	defer db.Close()
-
+	rds := redis.RedisInit(RdsAddr)
+	var sessionCache ports.Session = rds
 	var database ports.PostRepo = repositories.NewDb(db)
-	var service ports.PostService = services.NewService(database)
+	var service ports.PostService = services.NewService(sessionCache, database)
 
 	handler := posthandler.NewHandler(service)
 	sessionHandler := sessionhandler.NewSession(service)
-	redis.RedisInit(RdsAddr)
 
 	mux := http.NewServeMux()
 

@@ -29,36 +29,33 @@ func RedisInit(Addr string) *PostRedis {
 	return &PostRedis{Rdb: rdb}
 }
 
-func (R *PostRedis) SaveCharacters() error {
-	fmt.Println("Great things33333333333333333333333333333333333333333333333333333333")
-
+func (R *PostRedis) SaveCharacters() (error, bool) {
 	if num, _ := R.Rdb.DBSize(Ctx).Result(); num != 0 {
-		return errors.New("not Empty")
+		return errors.New("not Empty"), true
 	}
-	fmt.Println(9797)
+
 	for i := 1; i <= 826; i++ {
-		fmt.Println(123123123)
 		link := fmt.Sprintf("https://rickandmortyapi.com/api/character/%d", i)
 		resp, err := http.Get(link)
 		if err != nil {
-			return err
+			return err, false
 		}
 		defer resp.Body.Close()
 		var character domain.RickyMorty
 		if err := json.NewDecoder(resp.Body).Decode(&character); err != nil {
-			return err
+			return err, false
 		}
 		charJSON, err := json.Marshal(character)
 		if err != nil {
-			return err
+			return err, false
 		}
 		err = R.Rdb.Set(Ctx, strconv.Itoa(character.ID), charJSON, 0).Err()
 		if err != nil {
-			return err
+			return err, false
 		}
 	}
 
-	return nil
+	return nil, true
 }
 
 func (R *PostRedis) ReadCharacters(id string) (domain.RickyMorty, error) {

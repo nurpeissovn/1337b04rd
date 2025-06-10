@@ -43,9 +43,9 @@ func (S *session) SetCookie(next http.Handler) http.Handler {
 					HttpOnly: true,
 					Expires:  time.Now().Add(time.Hour * 24 * 7),
 				})
+				fmt.Println("session refreshed: ", userID)
+				S.SessionService.SetAvatar(userID, cookie.Expires)
 			}
-			fmt.Println("session refreshed: ", userID)
-			S.SessionService.SetAvatar(userID)
 
 		}
 		next.ServeHTTP(w, r)
