@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS posts (
     post_id TEXT,
     user_name TEXT DEFAULT 'Anonymous',
     content TEXT NOT NULL,
-    -- image_link TEXT NOT NULL,
+    user_avatar TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -22,6 +22,7 @@
         }
     </style>
 </head>
+
 <body>
 <header>
     <h1>Create a New Post</h1>
@@ -66,9 +67,25 @@
                     <input type="submit" value="Post">
                 </td>
             </tr>
+            <tr>
+                <td><input type="hidden" name="post_id" id="post_id"></td>
+            </tr>
             </tbody>
         </table>
     </form>
 </main>
+<script>
+    function generateUUID() {
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+            const r = Math.random() * 16 | 0,
+                v = c === 'x' ? r : (r & 0x3 | 0x8);
+            return v.toString(16);
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('post_id').value = generateUUID();
+    });
+</script>
 </body>
 </html>

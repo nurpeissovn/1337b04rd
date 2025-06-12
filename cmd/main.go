@@ -1,18 +1,19 @@
 package main
 
 import (
-	"board/internal/adapters/repositories"
-	"board/internal/adapters/repositories/redis"
-	"board/internal/core/ports"
-	"board/internal/core/services"
-	"board/internal/handlers/posthandler"
-	"board/internal/handlers/sessionhandler"
 	"database/sql"
 	"flag"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+
+	"board/internal/adapters/repositories"
+	"board/internal/adapters/repositories/redis"
+	"board/internal/core/ports"
+	"board/internal/core/services"
+	"board/internal/handlers/posthandler"
+	"board/internal/handlers/sessionhandler"
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 )
@@ -62,7 +63,8 @@ func main() {
 
 	mux.Handle("/catalog", sessionHandler.SetCookie(http.HandlerFunc(handler.GetPostHandler)))
 
-	mux.HandleFunc("GET /create-post", handler.CreatePost)
+	mux.Handle("GET /create-post", sessionHandler.SetCookie(http.HandlerFunc(handler.CreatePost)))
+	
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
 	mux.HandleFunc("GET /archive", handler.Archive)
 

@@ -34,25 +34,31 @@ func (R *PostRedis) SaveCharacters() (error, bool) {
 		return errors.New("not Empty"), true
 	}
 
-	for i := 1; i <= 826; i++ {
-		link := fmt.Sprintf("https://rickandmortyapi.com/api/character/%d", i)
+	for i := 1; i <= 42; i++ {
+		link := fmt.Sprintf("https://rickandmortyapi.com/api/character/?page=%d", i)
 		resp, err := http.Get(link)
 		if err != nil {
 			return err, false
 		}
 		defer resp.Body.Close()
-		var character domain.RickyMorty
-		if err := json.NewDecoder(resp.Body).Decode(&character); err != nil {
+
+		var Response domain.Response
+		if err := json.NewDecoder(resp.Body).Decode(&Response); err != nil {
 			return err, false
 		}
-		charJSON, err := json.Marshal(character)
-		if err != nil {
-			return err, false
+		for _, char := range Response.Results {
+
+			charJSON, err := json.Marshal(char)
+			if err != nil {
+				return err, false
+			}
+			err = R.Rdb.Set(Ctx, strconv.Itoa(char.ID), charJSON, 0).Err()
+			if err != nil {
+				return err, false
+			}
+
 		}
-		err = R.Rdb.Set(Ctx, strconv.Itoa(character.ID), charJSON, 0).Err()
-		if err != nil {
-			return err, false
-		}
+
 	}
 
 	return nil, true

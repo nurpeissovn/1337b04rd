@@ -17,8 +17,8 @@ func NewService(rds ports.Session, repo ports.PostRepo) *service {
 	return &service{Repo: repo, Rds: rds}
 }
 
-func (s *service) GetAllPost() {
-	// data, err := s.Repo.GetAllPost()
+func (s *service) GetAllPost() ([]domain.Post, error) {
+	return s.Repo.GetAllPost()
 }
 
 func (s *service) WritePost(post domain.Post) error {

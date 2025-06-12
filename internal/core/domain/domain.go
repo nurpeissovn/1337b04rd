@@ -10,6 +10,7 @@ type Post struct {
 	PostId   string
 	Title    string
 	Content  string
+	UserAvatar string
 }
 
 type Session struct {
@@ -23,4 +24,8 @@ type RickyMorty struct {
 	ID     int    `json:"id"`
 	Name   string `json:"name"`
 	Avatar string `json:"image"`
+}
+
+type Response struct {
+	Results []RickyMorty `json:"results"`
 }

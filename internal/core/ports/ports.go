@@ -7,7 +7,7 @@ import (
 )
 
 type PostService interface {
-	GetAllPost()
+	GetAllPost() ([]domain.Post, error)
 	WritePost(domain.Post) error
 	GetSession(string) (domain.Session, error)
 	SetAvatar(string, time.Time) (domain.Session, error)

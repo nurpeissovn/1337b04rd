@@ -18,13 +18,13 @@ func NewDb(db *sql.DB) *postRepo {
 func (p *postRepo) GetAllPost() ([]domain.Post, error) {
 	var posts []domain.Post
 
-	data, err := p.Db.Query("Select postId,title,createdAt")
+	data, err := p.Db.Query("Select post_id,user_name,content,user_avatar, created_at from posts")
 	if err != nil {
 		return nil, err
 	}
 	for data.Next() {
 		var post domain.Post
-		err := data.Scan(&post.PostId, &post.Title, &post.DataTime)
+		err := data.Scan(&post.PostId, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime)
 		if err != nil {
 			return nil, err
 		}
@@ -35,7 +35,7 @@ func (p *postRepo) GetAllPost() ([]domain.Post, error) {
 
 func (p *postRepo) WritePost(post domain.Post) error {
 	var post_id string
-	err := p.Db.QueryRow("Insert into posts(user_name,content,post_id,created_at) values ($1,$2,$3,$4) RETURNING post_id", post.UserName, post.Content, post.PostId, post.DataTime).Scan(&post_id)
+	err := p.Db.QueryRow("Insert into posts(user_name,content,post_id,User_avatar,created_at) values ($1,$2,$3,$4,$5) RETURNING post_id", post.UserName, post.Content, post.PostId, post.UserAvatar, post.DataTime).Scan(&post_id)
 	if err != nil {
 		return err
 	}

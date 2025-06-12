@@ -11,7 +11,6 @@ import (
 
 type httpHandler struct {
 	PostService ports.PostService
-	Domain      domain.Post
 }
 
 func NewHandler(postService ports.PostService) *httpHandler {
@@ -19,12 +18,17 @@ func NewHandler(postService ports.PostService) *httpHandler {
 }
 
 func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
+	data, err := h.PostService.GetAllPost()
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	tmpl, err := template.ParseFiles("templates/catalog.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	tmpl.Execute(w, nil)
+	tmpl.Execute(w, data)
 }
 
 func (h *httpHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
@@ -42,10 +46,19 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "Failed to parse", http.StatusBadRequest)
 	}
+	cookie, err := r.Cookie("user_id")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+	CookieData, err := h.PostService.GetSession(cookie.Value)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
 	post.PostId = r.FormValue("post_id")
 	post.UserName = r.FormValue("name")
 	post.Content = r.FormValue("comment")
 	post.DataTime = time.Now()
+	post.UserAvatar = CookieData.UserAvatar
 	h.PostService.WritePost(post)
 
 	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
