@@ -67,6 +67,8 @@ func main() {
 	mux.Handle("GET /post/{PostID}", sessionHandler.SetCookie(http.HandlerFunc(handler.PostHandler)))
 
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
+	mux.Handle("POST /submit-comment", sessionHandler.SetCookie(http.HandlerFunc(handler.SubmitComment)))
+
 	mux.HandleFunc("GET /archive", handler.Archive)
 
 	fmt.Printf("listetning on port%s\n", *port)

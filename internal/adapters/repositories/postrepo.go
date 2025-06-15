@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"strconv"
+	"time"
 
 	"board/internal/core/domain"
 )
@@ -31,7 +32,7 @@ func (p *postRepo) GetAllPost() ([]domain.Post, error) {
 		}
 		posts = append(posts, post)
 	}
-	fmt.Println(posts)
+
 	return posts, nil
 }
 
@@ -44,9 +45,14 @@ func (p *postRepo) WritePost(post domain.Post) error {
 	// fmt.Println(post_id)
 	return nil
 }
+// osynan bastap jazamin buirsa
+func (p *postRepo) Writecomments(comment domain.Comment) error {
+	return nil
+}
 
 func (p *postRepo) WriteSession(character domain.Session) error {
-	err := p.Db.QueryRow("Insert into session(user_name,user_avatar,cookie_value,expiry_date) values ($1,$2,$3,$4)", character.UserName, character.UserAvatar, character.CookieValue, character.ExpiryDate).Scan()
+	expiry := time.Now().Add(time.Hour * 24 * 7)
+	err := p.Db.QueryRow("Insert into session(user_name,user_avatar,cookie_value,expiry_date) values ($1,$2,$3,$4)", character.UserName, character.UserAvatar, character.CookieValue, expiry).Scan()
 	if err != nil {
 		return err
 	}
@@ -73,13 +79,31 @@ func (p *postRepo) GetSession(CookieValue string) (domain.Session, error) {
 
 func (p *postRepo) GetPostID(PostID string) (domain.Post, error) {
 	var post domain.Post
-	id, _ := strconv.Atoi(PostID)
+	var Comments []domain.Comment
+	id, err := strconv.Atoi(PostID)
+	if err != nil {
+		return domain.Post{}, fmt.Errorf("invalid post ID: %v", err)
+	}
 	data := p.Db.QueryRow("select post_id,user_name,content,user_avatar, created_at,title from posts where post_id = $1 ", id)
 
-	err := data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime, &post.Title)
+	err = data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime, &post.Title)
 	if err != nil {
 		return domain.Post{}, err
 	}
-	fmt.Println(post)
+	comment, err := p.Db.Query("Select comment_id,user_name,user_avatar,post_id,content,created_at from comments where post_id = $1", id)
+	if err != nil {
+		return domain.Post{}, err
+	}
+	defer comment.Close()
+	for comment.Next() {
+		var tempComment domain.Comment
+
+		err := comment.Scan(&tempComment.CommentID, &tempComment.UserName, &tempComment.UserAvatar, &tempComment.PostID, &tempComment.Content, &tempComment.DataTime)
+		if err != nil {
+			return domain.Post{}, err
+		}
+		Comments = append(Comments, tempComment)
+	}
+	post.Comments = Comments
 	return post, nil
 }

@@ -12,6 +12,7 @@ type PostService interface {
 	GetSession(string) (domain.Session, error)
 	SetAvatar(string, time.Time) (domain.Session, error)
 	GetPostID(PostID string) (domain.Post, error)
+	Writecomments(domain.Comment) error
 }
 
 type PostRepo interface {
@@ -20,6 +21,7 @@ type PostRepo interface {
 	GetSession(string) (domain.Session, error)
 	WriteSession(domain.Session) error
 	GetPostID(PostID string) (domain.Post, error)
+	Writecomments(domain.Comment) error
 }
 
 type Session interface {

@@ -11,6 +11,16 @@ type Post struct {
 	Title      string
 	Content    string
 	UserAvatar string
+	Comments   []Comment
+}
+
+type Comment struct {
+	CommentID  int
+	UserName   string
+	UserAvatar string
+	PostID     int
+	Content    string
+	DataTime   time.Time
 }
 
 type Session struct {

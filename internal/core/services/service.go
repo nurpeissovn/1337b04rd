@@ -29,6 +29,10 @@ func (s *service) WritePost(post domain.Post) error {
 	return s.Repo.WritePost(post)
 }
 
+func (s *service) Writecomments(comment domain.Comment) error {
+	return s.Repo.Writecomments(comment)
+}
+
 func (s *service) GetSession(CookieValue string) (domain.Session, error) {
 	return s.Repo.GetSession(CookieValue)
 }

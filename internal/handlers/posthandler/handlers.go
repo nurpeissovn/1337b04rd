@@ -3,6 +3,7 @@ package posthandler
 import (
 	"html/template"
 	"net/http"
+	"strconv"
 	"time"
 
 	"board/internal/core/domain"
@@ -12,6 +13,8 @@ import (
 type httpHandler struct {
 	PostService ports.PostService
 }
+
+var TempPostID string
 
 func NewHandler(postService ports.PostService) *httpHandler {
 	return &httpHandler{PostService: postService}
@@ -34,6 +37,7 @@ func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 
 func (h *httpHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
 	data, err := h.PostService.GetPostID(r.PathValue("PostID"))
+	TempPostID = r.PathValue("PostID") // osyny bir tekseru kerek senimdilik jagynan
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -78,6 +82,19 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	post.UserAvatar = CookieData.UserAvatar
 	h.PostService.WritePost(post)
 
+	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
+}
+
+func (h *httpHandler) SubmitComment(w http.ResponseWriter, r *http.Request) {
+	var comment domain.Comment
+	postID, _ := strconv.Atoi(TempPostID)
+	err := r.ParseMultipartForm(10 << 20)
+	if err != nil {
+		http.Error(w, "Failed to parse", http.StatusBadRequest)
+	}
+	comment.Content = r.FormValue("comment")
+	comment.PostID = postID
+	h.PostService.Writecomments(comment)
 	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
 }
 

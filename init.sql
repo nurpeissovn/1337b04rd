@@ -13,5 +13,14 @@ CREATE TABLE IF NOT EXISTS session (
     user_name TEXT,
     user_avatar TEXT,
     cookie_value TEXT,
-    expiry_date TIMESTAMP
+    expiry_date TIMESTAMP WITH TIME ZONE
+);
+
+CREATE TABLE IF NOT EXISTS comments (
+    comment_id SERIAL PRIMARY KEY,
+    user_name TEXT,
+    user_avatar TEXT,
+    post_id INT,
+    content TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
