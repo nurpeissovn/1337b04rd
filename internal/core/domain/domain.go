@@ -5,11 +5,11 @@ import (
 )
 
 type Post struct {
-	UserName string
-	DataTime time.Time
-	PostId   string
-	Title    string
-	Content  string
+	UserName   string
+	DataTime   time.Time
+	PostID     int
+	Title      string
+	Content    string
 	UserAvatar string
 }
 

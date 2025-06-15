@@ -28,6 +28,22 @@ func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+	// fmt.Println(data)
+	tmpl.Execute(w, data)
+}
+
+func (h *httpHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
+	data, err := h.PostService.GetPostID(r.PathValue("PostID"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	tmpl, err := template.ParseFiles("templates/post.html")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
 	tmpl.Execute(w, data)
 }
 
@@ -54,16 +70,15 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
-	post.PostId = r.FormValue("post_id")
-	post.UserName = r.FormValue("name")
+	// post.PostID = r.FormValue("post_id")
+	post.Title = r.FormValue("name")
 	post.Content = r.FormValue("comment")
 	post.DataTime = time.Now()
+	post.UserName = CookieData.UserName
 	post.UserAvatar = CookieData.UserAvatar
 	h.PostService.WritePost(post)
 
 	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
-
-	// tmpl.Execute(w, nil)
 }
 
 func (h *httpHandler) Archive(w http.ResponseWriter, r *http.Request) {

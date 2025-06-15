@@ -64,7 +64,8 @@ func main() {
 	mux.Handle("/catalog", sessionHandler.SetCookie(http.HandlerFunc(handler.GetPostHandler)))
 
 	mux.Handle("GET /create-post", sessionHandler.SetCookie(http.HandlerFunc(handler.CreatePost)))
-	
+	mux.Handle("GET /post/{PostID}", sessionHandler.SetCookie(http.HandlerFunc(handler.PostHandler)))
+
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
 	mux.HandleFunc("GET /archive", handler.Archive)
 

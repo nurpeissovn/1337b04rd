@@ -3,6 +3,7 @@ package repositories
 import (
 	"database/sql"
 	"fmt"
+	"strconv"
 
 	"board/internal/core/domain"
 )
@@ -18,28 +19,29 @@ func NewDb(db *sql.DB) *postRepo {
 func (p *postRepo) GetAllPost() ([]domain.Post, error) {
 	var posts []domain.Post
 
-	data, err := p.Db.Query("Select post_id,user_name,content,user_avatar, created_at from posts")
+	data, err := p.Db.Query("Select post_id,user_name,content,user_avatar, created_at, title from posts")
 	if err != nil {
 		return nil, err
 	}
 	for data.Next() {
 		var post domain.Post
-		err := data.Scan(&post.PostId, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime)
+		err := data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime, &post.Title)
 		if err != nil {
 			return nil, err
 		}
 		posts = append(posts, post)
 	}
+	fmt.Println(posts)
 	return posts, nil
 }
 
 func (p *postRepo) WritePost(post domain.Post) error {
 	var post_id string
-	err := p.Db.QueryRow("Insert into posts(user_name,content,post_id,User_avatar,created_at) values ($1,$2,$3,$4,$5) RETURNING post_id", post.UserName, post.Content, post.PostId, post.UserAvatar, post.DataTime).Scan(&post_id)
+	err := p.Db.QueryRow("Insert into posts(user_name, title, content, user_avatar, created_at) values ($1,$2,$3,$4,$5) RETURNING post_id", post.UserName, post.Title, post.Content, post.UserAvatar, post.DataTime).Scan(&post_id)
 	if err != nil {
 		return err
 	}
-	fmt.Println(post_id)
+	// fmt.Println(post_id)
 	return nil
 }
 
@@ -55,7 +57,7 @@ func (p *postRepo) WriteSession(character domain.Session) error {
 func (p *postRepo) GetSession(CookieValue string) (domain.Session, error) {
 	var session domain.Session
 
-	data, err := p.Db.Query("select User_name,user_avatar,cookie_value ,expiry_date from session where cookie_value = $1 ", CookieValue)
+	data, err := p.Db.Query("Select user_name,user_avatar, cookie_value,expiry_date from session")
 	if err != nil {
 		return domain.Session{}, err
 	}
@@ -67,4 +69,17 @@ func (p *postRepo) GetSession(CookieValue string) (domain.Session, error) {
 	}
 
 	return session, nil
+}
+
+func (p *postRepo) GetPostID(PostID string) (domain.Post, error) {
+	var post domain.Post
+	id, _ := strconv.Atoi(PostID)
+	data := p.Db.QueryRow("select post_id,user_name,content,user_avatar, created_at,title from posts where post_id = $1 ", id)
+
+	err := data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime, &post.Title)
+	if err != nil {
+		return domain.Post{}, err
+	}
+	fmt.Println(post)
+	return post, nil
 }

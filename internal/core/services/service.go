@@ -21,6 +21,10 @@ func (s *service) GetAllPost() ([]domain.Post, error) {
 	return s.Repo.GetAllPost()
 }
 
+func (s *service) GetPostID(PostID string) (domain.Post, error) {
+	return s.Repo.GetPostID(PostID)
+}
+
 func (s *service) WritePost(post domain.Post) error {
 	return s.Repo.WritePost(post)
 }
