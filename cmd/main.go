@@ -74,4 +74,6 @@ func main() {
 	fmt.Printf("listetning on port%s\n", *port)
 
 	log.Fatal(http.ListenAndServe(":"+*port, mux))
+
+	// birinshi bastaghan kezde eki cookie jazady sessionga
 }

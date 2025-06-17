@@ -45,8 +45,14 @@ func (p *postRepo) WritePost(post domain.Post) error {
 	// fmt.Println(post_id)
 	return nil
 }
+
 // osynan bastap jazamin buirsa
 func (p *postRepo) Writecomments(comment domain.Comment) error {
+
+	err := p.Db.QueryRow("insert into comments(user_name, user_avatar, post_id, content, created_at) values ($1,$2,$3,$4,$5)", comment.UserName, comment.UserAvatar, comment.PostID, comment.Content, time.Now()).Scan()
+	if err != nil {
+		return err
+	}
 	return nil
 }
 
@@ -63,15 +69,11 @@ func (p *postRepo) WriteSession(character domain.Session) error {
 func (p *postRepo) GetSession(CookieValue string) (domain.Session, error) {
 	var session domain.Session
 
-	data, err := p.Db.Query("Select user_name,user_avatar, cookie_value,expiry_date from session")
+	data := p.Db.QueryRow("Select user_name,user_avatar, cookie_value,expiry_date from session where cookie_value = $1", CookieValue)
+
+	err := data.Scan(&session.UserName, &session.UserAvatar, &session.CookieValue, &session.ExpiryDate)
 	if err != nil {
 		return domain.Session{}, err
-	}
-	for data.Next() {
-		err := data.Scan(&session.UserName, &session.UserAvatar, &session.CookieValue, &session.ExpiryDate)
-		if err != nil {
-			return domain.Session{}, err
-		}
 	}
 
 	return session, nil

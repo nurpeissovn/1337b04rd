@@ -92,10 +92,21 @@ func (h *httpHandler) SubmitComment(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "Failed to parse", http.StatusBadRequest)
 	}
+	cookie, err := r.Cookie("user_id")
+	if err != nil {
+		http.Error(w, "Failed to parse", http.StatusBadRequest)
+	}
+	CookieData, err := h.PostService.GetSession(cookie.Value)
+	if err != nil {
+		http.Error(w, "Failed to parse", http.StatusBadRequest)
+	}
+	comment.UserName = CookieData.UserName
+	comment.UserAvatar = CookieData.UserAvatar
+
 	comment.Content = r.FormValue("comment")
 	comment.PostID = postID
 	h.PostService.Writecomments(comment)
-	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
+	http.Redirect(w, r, "/post/"+TempPostID, http.StatusSeeOther)
 }
 
 func (h *httpHandler) Archive(w http.ResponseWriter, r *http.Request) {
