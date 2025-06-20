@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS posts (
     user_name TEXT DEFAULT NULL,
     content TEXT NOT NULL,
     user_avatar TEXT,
+    image_link TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

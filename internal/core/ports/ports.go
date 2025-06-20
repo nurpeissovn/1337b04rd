@@ -13,6 +13,7 @@ type PostService interface {
 	SetAvatar(string, time.Time) (domain.Session, error)
 	GetPostID(PostID string) (domain.Post, error)
 	Writecomments(domain.Comment) error
+	WriteFile(domain.File) (domain.File, error)
 }
 
 type PostRepo interface {
@@ -28,4 +29,9 @@ type Session interface {
 	SaveCharacters() (error, bool)
 	ReadCharacters(string) (domain.RickyMorty, error)
 	DeleteCharacters(string) error
+}
+
+type McClient interface {
+	InitMinio() error
+	CreateFile(domain.File) (domain.File, error)
 }

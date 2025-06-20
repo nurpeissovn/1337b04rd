@@ -11,10 +11,11 @@ import (
 type service struct {
 	Repo ports.PostRepo
 	Rds  ports.Session
+	Mc   ports.McClient
 }
 
-func NewService(rds ports.Session, repo ports.PostRepo) *service {
-	return &service{Repo: repo, Rds: rds}
+func NewService(mc ports.McClient, rds ports.Session, repo ports.PostRepo) *service {
+	return &service{Repo: repo, Rds: rds, Mc: mc}
 }
 
 func (s *service) GetAllPost() ([]domain.Post, error) {
@@ -27,6 +28,13 @@ func (s *service) GetPostID(PostID string) (domain.Post, error) {
 
 func (s *service) WritePost(post domain.Post) error {
 	return s.Repo.WritePost(post)
+}
+func (s *service) WriteFile(file domain.File) (domain.File, error) {
+	err := s.Mc.InitMinio()
+	if err != nil {
+		return domain.File{}, err
+	}
+	return s.Mc.CreateFile(file)
 }
 
 func (s *service) Writecomments(comment domain.Comment) error {

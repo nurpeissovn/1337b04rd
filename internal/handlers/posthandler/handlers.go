@@ -1,7 +1,9 @@
 package posthandler
 
 import (
+	"fmt"
 	"html/template"
+	"io"
 	"net/http"
 	"strconv"
 	"time"
@@ -26,12 +28,17 @@ func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
+
 	tmpl, err := template.ParseFiles("templates/catalog.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	// fmt.Println(data)
+	for _, k := range data {
+		fmt.Println(k.ImageLink)
+	}
+	// io.Copy(	)
+	// os.Open()
 	tmpl.Execute(w, data)
 }
 
@@ -62,6 +69,7 @@ func (h *httpHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 
 func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	var post domain.Post
+	var file domain.File
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		http.Error(w, "Failed to parse", http.StatusBadRequest)
@@ -74,13 +82,35 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
-	// post.PostID = r.FormValue("post_id")
 	post.Title = r.FormValue("name")
 	post.Content = r.FormValue("comment")
 	post.DataTime = time.Now()
 	post.UserName = CookieData.UserName
 	post.UserAvatar = CookieData.UserAvatar
-	h.PostService.WritePost(post)
+
+		fileData, fileHeader, err := r.FormFile("file")
+
+		if err == nil {
+			defer fileData.Close()
+			data, err := io.ReadAll(fileData)
+			if err != nil {
+				http.Error(w, "Failed to read uploaded file", http.StatusInternalServerError)
+				return
+			}
+			file.FileName = fileHeader.Filename
+			file.Data = data
+			fileLink, err := h.PostService.WriteFile(file)
+			if err != nil {
+				http.Error(w, "File upload failed: "+err.Error(), http.StatusInternalServerError)
+				return
+			}
+			post.ImageLink = fileLink.ImageLink
+
+		}
+	if err := h.PostService.WritePost(post); err != nil {
+		http.Error(w, "Failed to save post: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
 }

@@ -8,8 +8,10 @@ import (
 	"net/http"
 	"os"
 
+	"board/internal/adapters/minio"
 	"board/internal/adapters/repositories"
 	"board/internal/adapters/repositories/redis"
+	"board/internal/common"
 	"board/internal/core/ports"
 	"board/internal/core/services"
 	"board/internal/handlers/posthandler"
@@ -42,8 +44,12 @@ func main() {
 	dbPass := os.Getenv("DB_PASS")
 	dbName := os.Getenv("DB_NAME")
 
-	RdsAddr := os.Getenv("REDIS_ADDR")
+	if err := common.LoadConfig(); err != nil {
+		log.Fatal(err)
+	}
+	mc := minio.NewMinio()
 
+	RdsAddr := os.Getenv("REDIS_ADDR")
 	dsn := fmt.Sprintf("user=%s password=%s host=%s port=%s database=%s sslmode=disable", dbUser, dbPass, dbHost, dbPort, dbName)
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
@@ -54,7 +60,7 @@ func main() {
 	rds := redis.RedisInit(RdsAddr)
 	var sessionCache ports.Session = rds
 	var database ports.PostRepo = repositories.NewDb(db)
-	var service ports.PostService = services.NewService(sessionCache, database)
+	var service ports.PostService = services.NewService(mc, sessionCache, database)
 
 	handler := posthandler.NewHandler(service)
 	sessionHandler := sessionhandler.NewSession(service)
@@ -75,5 +81,4 @@ func main() {
 
 	log.Fatal(http.ListenAndServe(":"+*port, mux))
 
-	// birinshi bastaghan kezde eki cookie jazady sessionga
 }
