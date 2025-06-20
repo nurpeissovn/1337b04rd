@@ -11,6 +11,7 @@ type Post struct {
 	Title      string
 	Content    string
 	UserAvatar string
+	ImageLink  string
 	Comments   []Comment
 }
 
@@ -38,4 +39,19 @@ type RickyMorty struct {
 
 type Response struct {
 	Results []RickyMorty `json:"results"`
+}
+
+type Minio struct {
+	Port              string
+	MinioEndpoint     string
+	BucketName        string
+	MinioRootUser     string
+	MinioRootPassword string
+	MinioUseSSL       bool
+}
+
+type File struct {
+	FileName  string
+	Data      []byte
+	ImageLink string
 }

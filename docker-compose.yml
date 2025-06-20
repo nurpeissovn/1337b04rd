@@ -8,6 +8,7 @@ services:
     depends_on:
       - db
       - redis
+      - minio
     env_file:
       - .env
     
@@ -31,8 +32,23 @@ services:
     volumes:
     - redis_data:/data
     restart: unless-stopped
+  minio:
+    image: minio/minio:latest
+    restart: always
+    container_name: minio
+    ports:
+    - "9000:9000"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASS}
+    volumes:
+    - ./minio-storage:/data
+    command: server /data
 
-  
+
+
 volumes:
   pgdata:
   redis_data:
+  minio_storage:
+  

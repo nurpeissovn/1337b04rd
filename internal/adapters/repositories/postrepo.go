@@ -20,13 +20,13 @@ func NewDb(db *sql.DB) *postRepo {
 func (p *postRepo) GetAllPost() ([]domain.Post, error) {
 	var posts []domain.Post
 
-	data, err := p.Db.Query("Select post_id,user_name,content,user_avatar, created_at, title from posts")
+	data, err := p.Db.Query("Select post_id,user_name,content,user_avatar,image_link, created_at, title from posts")
 	if err != nil {
 		return nil, err
 	}
 	for data.Next() {
 		var post domain.Post
-		err := data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime, &post.Title)
+		err := data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.ImageLink, &post.DataTime, &post.Title)
 		if err != nil {
 			return nil, err
 		}
@@ -38,7 +38,7 @@ func (p *postRepo) GetAllPost() ([]domain.Post, error) {
 
 func (p *postRepo) WritePost(post domain.Post) error {
 	var post_id string
-	err := p.Db.QueryRow("Insert into posts(user_name, title, content, user_avatar, created_at) values ($1,$2,$3,$4,$5) RETURNING post_id", post.UserName, post.Title, post.Content, post.UserAvatar, post.DataTime).Scan(&post_id)
+	err := p.Db.QueryRow("Insert into posts(user_name, title, content, user_avatar,image_link, created_at) values ($1,$2,$3,$4,$5,$6) RETURNING post_id", post.UserName, post.Title, post.Content, post.UserAvatar, post.ImageLink, post.DataTime).Scan(&post_id)
 	if err != nil {
 		return err
 	}
@@ -86,9 +86,9 @@ func (p *postRepo) GetPostID(PostID string) (domain.Post, error) {
 	if err != nil {
 		return domain.Post{}, fmt.Errorf("invalid post ID: %v", err)
 	}
-	data := p.Db.QueryRow("select post_id,user_name,content,user_avatar, created_at,title from posts where post_id = $1 ", id)
+	data := p.Db.QueryRow("select post_id,user_name,content,user_avatar,image_link, created_at,title from posts where post_id = $1 ", id)
 
-	err = data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.DataTime, &post.Title)
+	err = data.Scan(&post.PostID, &post.UserName, &post.Content, &post.UserAvatar, &post.ImageLink, &post.DataTime, &post.Title)
 	if err != nil {
 		return domain.Post{}, err
 	}
