@@ -14,6 +14,7 @@ type PostService interface {
 	GetPostID(PostID string) (domain.Post, error)
 	Writecomments(domain.Comment) error
 	WriteFile(domain.File) (domain.File, error)
+	CleanUpTicker()
 }
 
 type PostRepo interface {
@@ -23,6 +24,7 @@ type PostRepo interface {
 	WriteSession(domain.Session) error
 	GetPostID(PostID string) (domain.Post, error)
 	Writecomments(domain.Comment) error
+	DeletePost() error
 }
 
 type Session interface {

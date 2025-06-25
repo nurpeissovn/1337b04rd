@@ -1,6 +1,7 @@
 package services
 
 import (
+	"log"
 	"strconv"
 	"time"
 
@@ -29,6 +30,7 @@ func (s *service) GetPostID(PostID string) (domain.Post, error) {
 func (s *service) WritePost(post domain.Post) error {
 	return s.Repo.WritePost(post)
 }
+
 func (s *service) WriteFile(file domain.File) (domain.File, error) {
 	err := s.Mc.InitMinio()
 	if err != nil {
@@ -68,4 +70,17 @@ func (s *service) SetAvatar(cookie string, date time.Time) (domain.Session, erro
 		}
 	}
 	return domain.Session{}, nil
+}
+
+func (s *service) CleanUpTicker() {
+	ticker := time.NewTicker(time.Minute * 1)
+
+	go func() {
+		for range ticker.C {
+			err := s.Repo.DeletePost()
+			if err != nil {
+				log.Println(err)
+			}
+		}
+	}()
 }

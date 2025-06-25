@@ -35,8 +35,11 @@ func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, k := range data {
+		k.ImageLink = "https://www.hollywoodreporter.com/wp-content/uploads/2024/10/AS_RAM_710_FearNoMort-9-H-2024.jpg?w=1296&h=730&crop=1&resize=1000%2C563"
 		fmt.Println(k.ImageLink)
+
 	}
+
 	// io.Copy(	)
 	// os.Open()
 	tmpl.Execute(w, data)
@@ -88,25 +91,25 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	post.UserName = CookieData.UserName
 	post.UserAvatar = CookieData.UserAvatar
 
-		fileData, fileHeader, err := r.FormFile("file")
+	fileData, fileHeader, err := r.FormFile("file")
 
-		if err == nil {
-			defer fileData.Close()
-			data, err := io.ReadAll(fileData)
-			if err != nil {
-				http.Error(w, "Failed to read uploaded file", http.StatusInternalServerError)
-				return
-			}
-			file.FileName = fileHeader.Filename
-			file.Data = data
-			fileLink, err := h.PostService.WriteFile(file)
-			if err != nil {
-				http.Error(w, "File upload failed: "+err.Error(), http.StatusInternalServerError)
-				return
-			}
-			post.ImageLink = fileLink.ImageLink
-
+	if err == nil {
+		defer fileData.Close()
+		data, err := io.ReadAll(fileData)
+		if err != nil {
+			http.Error(w, "Failed to read uploaded file", http.StatusInternalServerError)
+			return
 		}
+		file.FileName = fileHeader.Filename
+		file.Data = data
+		fileLink, err := h.PostService.WriteFile(file)
+		if err != nil {
+			http.Error(w, "File upload failed: "+err.Error(), http.StatusInternalServerError)
+			return
+		}
+		post.ImageLink = fileLink.ImageLink
+
+	}
 	if err := h.PostService.WritePost(post); err != nil {
 		http.Error(w, "Failed to save post: "+err.Error(), http.StatusInternalServerError)
 		return

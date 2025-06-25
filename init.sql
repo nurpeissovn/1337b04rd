@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS comments (
     comment_id SERIAL PRIMARY KEY,
     user_name TEXT,
     user_avatar TEXT,
-    post_id INT,
+    post_id INT REFERENCES posts(post_id) ON DELETE CASCADE,
     content TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
