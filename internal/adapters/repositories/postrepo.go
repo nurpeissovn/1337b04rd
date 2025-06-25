@@ -48,7 +48,6 @@ func (p *postRepo) WritePost(post domain.Post) error {
 
 // osynan bastap jazamin buirsa
 func (p *postRepo) Writecomments(comment domain.Comment) error {
-
 	err := p.Db.QueryRow("insert into comments(user_name, user_avatar, post_id, content, created_at) values ($1,$2,$3,$4,$5)", comment.UserName, comment.UserAvatar, comment.PostID, comment.Content, time.Now()).Scan()
 	if err != nil {
 		return err
@@ -108,4 +107,14 @@ func (p *postRepo) GetPostID(PostID string) (domain.Post, error) {
 	}
 	post.Comments = Comments
 	return post, nil
+}
+
+func (p *postRepo) DeletePost() error {
+	_, err := p.Db.Exec("Delete from posts where created_at < NOW()- Interval  '1 minute' AND post_id NOT IN (select post_id from comments)")
+	if err != nil {
+		return err
+	}
+	_, err = p.Db.Exec("Delete from posts where post_id IN (select post_id from comments Group by post_id having MAX(created_at) < NOW() - Interval '2 minutes')")
+
+	return err
 }

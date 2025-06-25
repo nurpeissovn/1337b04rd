@@ -61,6 +61,7 @@ func main() {
 	var sessionCache ports.Session = rds
 	var database ports.PostRepo = repositories.NewDb(db)
 	var service ports.PostService = services.NewService(mc, sessionCache, database)
+	service.CleanUpTicker()
 
 	handler := posthandler.NewHandler(service)
 	sessionHandler := sessionhandler.NewSession(service)

@@ -72,11 +72,6 @@ func (m *MinIo) CreateFile(file domain.File) (domain.File, error) {
 	}
 	log.Println("✅ Downloaded bytes:", len(data))
 
-	// err = os.WriteFile("test/"+file.FileName, data, 0644)
-	// if err != nil {
-	// 	log.Println("🛑 Error reading object stream:", err)
-	// 	return domain.File{}, err
-	// }
 
 	objects := m.mc.ListObjects(Ctx, common.AppConfig.BucketName, minio.ListObjectsOptions{Recursive: true})
 	for object := range objects {
