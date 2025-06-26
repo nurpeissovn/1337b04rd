@@ -76,10 +76,10 @@ func main() {
 	mux.HandleFunc("POST /submit-post", handler.SubmitPost)
 	mux.Handle("POST /submit-comment", sessionHandler.SetCookie(http.HandlerFunc(handler.SubmitComment)))
 
-	mux.HandleFunc("GET /archive", handler.Archive)
+	mux.Handle("GET /archive", sessionHandler.SetCookie(http.HandlerFunc(handler.ArchivePost)))
+	mux.Handle("GET /archive-post/{PostID}", sessionHandler.SetCookie(http.HandlerFunc(handler.Archive)))
 
 	fmt.Printf("listetning on port%s\n", *port)
 
 	log.Fatal(http.ListenAndServe(":"+*port, mux))
-
 }

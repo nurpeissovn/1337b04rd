@@ -109,12 +109,30 @@ func (p *postRepo) GetPostID(PostID string) (domain.Post, error) {
 	return post, nil
 }
 
-func (p *postRepo) DeletePost() error {
-	_, err := p.Db.Exec("Delete from posts where created_at < NOW()- Interval  '1 minute' AND post_id NOT IN (select post_id from comments)")
+func (p *postRepo) UpdatePost() error {
+	_, err := p.Db.Exec("Update posts set Archived = TRUE where created_at < NOW()- Interval  '1 minute' AND post_id NOT IN (select post_id from comments)")
 	if err != nil {
 		return err
 	}
-	_, err = p.Db.Exec("Delete from posts where post_id IN (select post_id from comments Group by post_id having MAX(created_at) < NOW() - Interval '2 minutes')")
+	_, err = p.Db.Exec("Update posts set Archived = TRUE where post_id IN (select post_id from comments Group by post_id having MAX(created_at) < NOW() - Interval '2 minutes')")
 
 	return err
+}
+
+func (p *postRepo) ArchivedPosts() ([]domain.Post, error) {
+	var posts []domain.Post
+	data, err := p.Db.Query("select * from posts where archived = true")
+	if err != nil {
+		return nil, err
+	}
+	for data.Next() {
+		var post domain.Post
+		err := data.Scan(&post.PostID, &post.Title, &post.UserName, &post.Content, &post.UserAvatar, &post.ImageLink, &post.DataTime, &post.Archived)
+		if err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+
+	return posts, nil
 }
