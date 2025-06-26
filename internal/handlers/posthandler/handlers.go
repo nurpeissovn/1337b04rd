@@ -35,9 +35,8 @@ func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, k := range data {
-		k.ImageLink = "https://www.hollywoodreporter.com/wp-content/uploads/2024/10/AS_RAM_710_FearNoMort-9-H-2024.jpg?w=1296&h=730&crop=1&resize=1000%2C563"
+		// k.ImageLink = "https://www.hollywoodreporter.com/wp-content/uploads/2024/10/AS_RAM_710_FearNoMort-9-H-2024.jpg?w=1296&h=730&crop=1&resize=1000%2C563"
 		fmt.Println(k.ImageLink)
-
 	}
 
 	// io.Copy(	)
@@ -53,6 +52,18 @@ func (h *httpHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tmpl, err := template.ParseFiles("templates/post.html")
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	tmpl.Execute(w, data)
+}
+
+func (h *httpHandler) ArchivePost(w http.ResponseWriter, r *http.Request) {
+	data, err := h.PostService.GetArchivedPosts()
+
+	tmpl, err := template.ParseFiles("templates/archive.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
@@ -143,10 +154,16 @@ func (h *httpHandler) SubmitComment(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *httpHandler) Archive(w http.ResponseWriter, r *http.Request) {
+	data, err := h.PostService.GetPostID(r.PathValue("PostID"))
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	fmt.Println(data)
 	tmpl, err := template.ParseFiles("templates/archive-post.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)
 	}
 
-	tmpl.Execute(w, nil)
+	tmpl.Execute(w, data)
 }

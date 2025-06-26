@@ -5,7 +5,8 @@ CREATE TABLE IF NOT EXISTS posts (
     content TEXT NOT NULL,
     user_avatar TEXT,
     image_link TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Archived BOOLEAN DEFAULT FAlSE
 );
 
 

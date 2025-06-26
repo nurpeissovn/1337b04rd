@@ -12,6 +12,7 @@ type Post struct {
 	Content    string
 	UserAvatar string
 	ImageLink  string
+	Archived   bool
 	Comments   []Comment
 }
 
