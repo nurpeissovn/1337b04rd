@@ -36,6 +36,6 @@ type Session interface {
 }
 
 type McClient interface {
-	InitMinio() error
-	CreateFile(domain.File) (domain.File, error)
+	CreateBucket(string) error
+	CreateFile(string, domain.File) (domain.File, error)
 }

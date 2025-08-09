@@ -18,11 +18,14 @@ type Post struct {
 
 type Comment struct {
 	CommentID  int
+	ParentID   *int
 	UserName   string
 	UserAvatar string
 	PostID     int
 	Content    string
+	Replies    []*Comment
 	DataTime   time.Time
+	ImageLink  string
 }
 
 type Session struct {
@@ -55,4 +58,15 @@ type File struct {
 	FileName  string
 	Data      []byte
 	ImageLink string
+}
+
+type Config struct {
+	Port           string
+	PostgresURL    string
+	RedisAddr      string
+	MinioURL       string
+	MinioKey       string
+	MinioSecret    string
+	MinioBucket    string
+	MinioPublicURL string
 }

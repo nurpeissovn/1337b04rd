@@ -24,5 +24,6 @@ CREATE TABLE IF NOT EXISTS comments (
     user_avatar TEXT,
     post_id INT REFERENCES posts(post_id) ON DELETE CASCADE,
     content TEXT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    parent_id INT REFERENCES comments(comment_id) ON DELETE CASCADE
 );

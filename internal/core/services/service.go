@@ -10,13 +10,14 @@ import (
 )
 
 type service struct {
-	Repo ports.PostRepo
-	Rds  ports.Session
-	Mc   ports.McClient
+	Repo       ports.PostRepo
+	Rds        ports.Session
+	Mc         ports.McClient
+	BucketName string
 }
 
-func NewService(mc ports.McClient, rds ports.Session, repo ports.PostRepo) *service {
-	return &service{Repo: repo, Rds: rds, Mc: mc}
+func NewService(mc ports.McClient, rds ports.Session, repo ports.PostRepo, Bucket string) *service {
+	return &service{Repo: repo, Rds: rds, Mc: mc, BucketName: Bucket}
 }
 
 func (s *service) GetAllPost() ([]domain.Post, error) {
@@ -29,18 +30,11 @@ func (s *service) GetPostID(PostID string) (domain.Post, error) {
 
 func (s *service) WritePost(post domain.Post) error {
 
-
-
-	
 	return s.Repo.WritePost(post)
 }
 
 func (s *service) WriteFile(file domain.File) (domain.File, error) {
-	err := s.Mc.InitMinio()
-	if err != nil {
-		return domain.File{}, err
-	}
-	return s.Mc.CreateFile(file)
+	return s.Mc.CreateFile(s.BucketName, file)
 }
 
 func (s *service) Writecomments(comment domain.Comment) error {
@@ -82,7 +76,6 @@ func (s *service) GetArchivedPosts() ([]domain.Post, error) {
 
 func (s *service) CleanUpTicker() {
 	ticker := time.NewTicker(time.Minute * 1)
-
 	go func() {
 		for range ticker.C {
 			err := s.Repo.UpdatePost()
