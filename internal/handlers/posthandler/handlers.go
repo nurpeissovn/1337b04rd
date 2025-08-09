@@ -1,7 +1,6 @@
 package posthandler
 
 import (
-	"fmt"
 	"html/template"
 	"io"
 	"net/http"
@@ -12,17 +11,17 @@ import (
 	"board/internal/core/ports"
 )
 
-type httpHandler struct {
+type HttpHandler struct {
 	PostService ports.PostService
 }
 
 var TempPostID string
 
-func NewHandler(postService ports.PostService) *httpHandler {
-	return &httpHandler{PostService: postService}
+func NewHandler(postService ports.PostService) *HttpHandler {
+	return &HttpHandler{PostService: postService}
 }
 
-func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 	data, err := h.PostService.GetAllPost()
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -34,17 +33,11 @@ func (h *httpHandler) GetPostHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	for _, k := range data {
-		// k.ImageLink = "https://www.hollywoodreporter.com/wp-content/uploads/2024/10/AS_RAM_710_FearNoMort-9-H-2024.jpg?w=1296&h=730&crop=1&resize=1000%2C563"
-		fmt.Println(k.ImageLink)
-	}
 
-	// io.Copy(	)
-	// os.Open()
 	tmpl.Execute(w, data)
 }
 
-func (h *httpHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
 	data, err := h.PostService.GetPostID(r.PathValue("PostID"))
 	TempPostID = r.PathValue("PostID") // osyny bir tekseru kerek senimdilik jagynan
 	if err != nil {
@@ -60,7 +53,7 @@ func (h *httpHandler) PostHandler(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, data)
 }
 
-func (h *httpHandler) ArchivePost(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) ArchivePost(w http.ResponseWriter, r *http.Request) {
 	data, err := h.PostService.GetArchivedPosts()
 
 	tmpl, err := template.ParseFiles("templates/archive.html")
@@ -72,7 +65,7 @@ func (h *httpHandler) ArchivePost(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, data)
 }
 
-func (h *httpHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	tmpl, err := template.ParseFiles("templates/create-post.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -81,9 +74,10 @@ func (h *httpHandler) CreatePost(w http.ResponseWriter, r *http.Request) {
 	tmpl.Execute(w, nil)
 }
 
-func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	var post domain.Post
 	var file domain.File
+
 	err := r.ParseMultipartForm(10 << 20)
 	if err != nil {
 		http.Error(w, "Failed to parse", http.StatusBadRequest)
@@ -105,6 +99,7 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	fileData, fileHeader, err := r.FormFile("file")
 
 	if err == nil {
+
 		defer fileData.Close()
 		data, err := io.ReadAll(fileData)
 		if err != nil {
@@ -129,7 +124,7 @@ func (h *httpHandler) SubmitPost(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/catalog", http.StatusSeeOther)
 }
 
-func (h *httpHandler) SubmitComment(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) SubmitComment(w http.ResponseWriter, r *http.Request) {
 	var comment domain.Comment
 	postID, _ := strconv.Atoi(TempPostID)
 	err := r.ParseMultipartForm(10 << 20)
@@ -149,17 +144,24 @@ func (h *httpHandler) SubmitComment(w http.ResponseWriter, r *http.Request) {
 
 	comment.Content = r.FormValue("comment")
 	comment.PostID = postID
+	parentStr := r.FormValue("parent_id")
+	if parentStr != "" {
+		parentID, err := strconv.Atoi(parentStr)
+		if err == nil {
+			comment.ParentID = &parentID
+		}
+	}
+
 	h.PostService.Writecomments(comment)
 	http.Redirect(w, r, "/post/"+TempPostID, http.StatusSeeOther)
 }
 
-func (h *httpHandler) Archive(w http.ResponseWriter, r *http.Request) {
+func (h *HttpHandler) Archive(w http.ResponseWriter, r *http.Request) {
 	data, err := h.PostService.GetPostID(r.PathValue("PostID"))
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
-	fmt.Println(data)
 	tmpl, err := template.ParseFiles("templates/archive-post.html")
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)

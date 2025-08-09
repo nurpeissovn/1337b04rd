@@ -1,7 +1,6 @@
 package sessionhandler
 
 import (
-	"fmt"
 	"net/http"
 	"time"
 
@@ -10,15 +9,15 @@ import (
 	"github.com/google/uuid"
 )
 
-type session struct {
+type Session struct {
 	SessionService ports.PostService
 }
 
-func NewSession(s ports.PostService) *session {
-	return &session{SessionService: s}
+func NewSession(s ports.PostService) *Session {
+	return &Session{SessionService: s}
 }
 
-func (S *session) SetCookie(next http.Handler) http.Handler {
+func (S *Session) SetCookie(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		cookie, err := r.Cookie("user_id")
 		var userID string
@@ -31,7 +30,7 @@ func (S *session) SetCookie(next http.Handler) http.Handler {
 				HttpOnly: true,
 				Expires:  time.Now().Add(time.Hour * 24 * 7),
 			})
-			fmt.Println(userID)
+
 		} else {
 			dbValue, err := S.SessionService.GetSession(cookie.Value)
 			if err != nil || dbValue.CookieValue != cookie.Value {
@@ -43,7 +42,6 @@ func (S *session) SetCookie(next http.Handler) http.Handler {
 					HttpOnly: true,
 					Expires:  time.Now().Add(time.Hour * 24 * 7),
 				})
-				fmt.Println("session refreshed: ", userID)
 				S.SessionService.SetAvatar(userID, cookie.Expires)
 			}
 

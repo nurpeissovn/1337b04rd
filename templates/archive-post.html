@@ -1,66 +1,107 @@
-<!-- templates/archive-post.html -->
+{{define "renderComment"}}
+<div class="comment{{if .ParentID}} reply{{end}}">
+    <img class="avatar" src="{{.UserAvatar}}" alt="User Avatar">
+    <div class="comment-content">
+        <p><strong>Comment ID:</strong> {{.CommentID}}</p>
+        <p>{{.Content}}</p>
+
+        {{if .Replies}}
+            {{range .Replies}}
+                {{template "renderComment" .}}
+            {{end}}
+        {{end}}
+    </div>
+</div>
+{{end}}
+
 <!DOCTYPE html>
 <html>
 <head>
     <title>{{.Title}} (Archived)</title>
     <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        a {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 4px;
+        }
+
         .comment {
-            border: 1px solid #ccc;
-            padding: 10px;
-            margin: 10px 0;
+            border: 1px solid #ddd;
+            background-color: #fff;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
         }
+
         .comment img.avatar {
-            width: 50px;
-            vertical-align: middle;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            vertical-align: top;
         }
+
         .comment-content {
             display: inline-block;
-            vertical-align: middle;
+            vertical-align: top;
             margin-left: 10px;
+            max-width: 700px;
+        }
+
+        .comment-content p {
+            margin: 5px 0;
+        }
+
+        .reply {
+            margin-left: 50px;
+        }
+
+        .comment strong {
+            color: #555;
         }
     </style>
 </head>
 <body>
-<a href="/archive">Back to Archive</a>
-<h1>{{.Title}} (Archived)</h1>
+<a href="/archive">← Back to Archive</a>
+<h1>{{.Title}} <span style="color: #888;">(Archived)</span></h1>
 <p>{{.Content}}</p>
+
 {{if .ImageLink}}
-<img src="{{.ImageLink}}" alt="Post Image">
+    <img src="{{.ImageLink}}" alt="Post Image">
 {{end}}
-<p>Post ID: {{.PostID}}</p>
-<h2>Comments</h2>
+
+<p><small>Post ID: {{.PostID}}</small></p>
+
+<h2>💬 Comments</h2>
 <div class="comments">
-    {{range .Comments}}
-    <div class="comment">
-        <img class="avatar" src="{{.UserAvatar}}" alt="User Avatar">
-        <div class="comment-content">
-            <p><strong>Comment ID:</strong> {{.CommentID}}</p>
-            <!-- {{if .CommentID}}
-            <p><em>Reply to ID: {{.CommentID}}</em></p>
-            {{end}} -->
-            <p>{{.Content}}</p>
-
-            {{range .CommentItems}}
-            <div class="comment">
-                <img class="avatar" src="{{.UserAvatar}}" alt="User Avatar">
-                <div class="comment-content">
-                    <p><strong>Comment ID:</strong> {{.CommentID}}</p>
-                    <!-- {{if .CommentID}}
-                    <p><em>Reply to ID: {{.CommentIDFKey}}</em></p>
-                    {{end}} -->
-                    <p>{{.Content}}</p>
-                </div>
-            </div>
-            {{else}}
-            <p>No comments available.</p>
-            {{end}}
-
-        </div>
-    </div>
-    {{else}}
-    <p>No comments available.</p>
+    {{if .Comments}}
+        {{range .Comments}}
+            {{template "renderComment" .}}
+        {{end}}
+     {{else}}   
+        <p>No comments available.</p>
     {{end}}
 </div>
+
 <!-- Comment form is omitted since adding new comments is not allowed -->
 </body>
 </html>
